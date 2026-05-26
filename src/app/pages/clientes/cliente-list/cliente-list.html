@@ -1,0 +1,59 @@
+<div class="container mt-4">
+
+  <div class="d-flex justify-content-between mb-3">
+    <h2>Clientes</h2>
+    <button class="btn btn-success" (click)="novoCliente()">
+      Novo Cliente
+    </button>
+  </div>
+
+  <input
+    type="text"
+    class="form-control mb-3"
+    placeholder="Buscar cliente por nome ou e-mail"
+    [(ngModel)]="filtro"
+  />
+
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Email</th>
+        <th>CPF/CNPJ</th>
+        <th>Status</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let cliente of clientesFiltrados">
+        <td>{{ cliente.nome }}</td>
+        <td>{{ cliente.email }}</td>
+        <td>{{ cliente.cpfCnpj }}</td>
+        <td>
+          <span class="badge"
+            [ngClass]="cliente.status ? 'bg-success' : 'bg-secondary'">
+            {{ cliente.status ? 'Ativo' : 'Inativo' }}
+          </span>
+        </td>
+        <td>
+          <button
+            class="btn btn-warning btn-sm me-2"
+            (click)="editar(cliente.id)">
+            Editar
+          </button>
+          <button
+            class="btn btn-danger btn-sm"
+            (click)="excluir(cliente.id)">
+            Excluir
+          </button>
+        </td>
+      </tr>
+      <tr *ngIf="clientesFiltrados.length === 0">
+        <td colspan="5" class="text-center text-muted">
+          Nenhum cliente encontrado.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+</div>

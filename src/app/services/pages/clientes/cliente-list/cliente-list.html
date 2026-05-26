@@ -1,0 +1,97 @@
+<div class="container mt-4">
+
+  <div class="d-flex justify-content-between mb-3">
+    <h2>Clientes</h2>
+
+    <!-- (click) chama o método novoCliente() do .ts -->
+    <button class="btn btn-success" (click)="novoCliente()">
+      Novo Cliente
+    </button>
+  </div>
+
+  <!--
+    [(ngModel)] é two-way binding:
+    - o Angular lê o que o usuário digita e salva em "filtro"
+    - qualquer mudança em "filtro" reflete automaticamente no template
+  -->
+  <input
+    type="text"
+    class="form-control mb-3"
+    placeholder="Buscar cliente por nome ou e-mail"
+    [(ngModel)]="filtro"
+  />
+
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Email</th>
+        <th>CPF/CNPJ</th>
+        <th>Status</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      <!--
+        *ngFor percorre o array clientesFiltrados (getter do .ts)
+        e cria uma linha <tr> para cada cliente
+      -->
+      <tr *ngFor="let cliente of clientesFiltrados">
+        <td>{{ cliente.nome }}</td>
+        <td>{{ cliente.email }}</td>
+        <td>{{ cliente.cpfCnpj }}</td>
+
+        <td>
+          <!--
+            Componente criado por nós em /components/status-badge
+            Recebe o valor booleano via @Input() [ativo]
+          -->
+          <app-status-badge [ativo]="cliente.status" />
+        </td>
+
+        <td>
+          <!-- Passa o id do cliente para o método editar() -->
+          <button
+            class="btn btn-warning btn-sm me-2"
+            (click)="editar(cliente.id)">
+            Editar
+          </button>
+
+          <!-- Abre o modal de confirmação antes de excluir -->
+          <button
+            class="btn btn-danger btn-sm"
+            (click)="excluir(cliente.id)">
+            Excluir
+          </button>
+        </td>
+      </tr>
+
+      <!--
+        *ngIf exibe essa linha apenas quando não há resultados
+        Boa prática de UX: sempre dar feedback ao usuário
+      -->
+      <tr *ngIf="clientesFiltrados.length === 0">
+        <td colspan="5" class="text-center text-muted">
+          Nenhum cliente encontrado.
+        </td>
+      </tr>
+
+    </tbody>
+  </table>
+
+</div>
+
+<!--
+  Componente de confirmação criado por nós em /components/confirm-dialog
+  [visivel]     → controla se o modal aparece (property binding)
+  (confirmado)  → evento emitido quando clica em "Excluir" no modal
+  (cancelado)   → evento emitido quando clica em "Cancelar"
+-->
+<app-confirm-dialog
+  [visivel]="mostrarConfirm"
+  mensagem="Deseja realmente excluir este cliente?"
+  (confirmado)="confirmarExclusao()"
+  (cancelado)="mostrarConfirm = false"
+/>
